@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="StudySpark app icon">
+  <rect width="512" height="512" rx="108" fill="#1f2846"/>
+  <circle cx="410" cy="108" r="142" fill="none" stroke="#ff735f" stroke-width="44" opacity="0.92"/>
+  <rect x="64" y="64" width="384" height="384" rx="72" fill="none" stroke="#dff36d" stroke-width="10" opacity="0.28"/>
+  <path d="M278 96 144 282h106l-18 134 136-186H262l16-134Z" fill="#dff36d"/>
+</svg>

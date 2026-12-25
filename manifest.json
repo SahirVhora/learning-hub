@@ -1,0 +1,31 @@
+{
+  "name": "StudySpark — Adaptive Learning Hub",
+  "short_name": "StudySpark",
+  "description": "Offline-first adaptive spaced-repetition drills, weak-spot tracking, and A4 printable weekly booster packs for UK KS2 and 11+.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1f2846",
+  "theme_color": "#1f2846",
+  "lang": "en-GB",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

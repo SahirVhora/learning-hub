@@ -1,0 +1,13 @@
+{
+  "name": "learning-hub",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "StudySpark — Offline-first adaptive learning hub and A4 printable weekly booster pack for UK KS2 (Years 4–6) and 11+ families.",
+  "scripts": {
+    "start": "python3 -m http.server 4322 --bind 127.0.0.1",
+    "start:suite": "python3 -m http.server 4322 --bind 127.0.0.1 --directory ..",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "node scripts/run-e2e.mjs"
+  }
+}

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#1f2846">
+  <meta name="description" content="Offline-first adaptive spaced-repetition drills, weak-spot tracking and A4 printable weekly booster packs for UK KS2 (Years 4–6) and 11+ families.">
+  <title>Today's Drill | StudySpark</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="StudySpark">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a href="#main-heading" class="skip-link visually-hidden">Skip to main content</a>
+  <div id="live-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="app-shell">
+    <header class="site-header no-print">
+      <div class="header-top">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+              <path d="M13.5 2 4.5 13.5h6.5l-1 8.5 9.5-11.5h-6.5l.5-8.5Z"/>
+            </svg>
+          </span>
+          <div>
+            <span class="brand-name">StudySpark</span>
+            <span class="brand-sub">KS2 &amp; 11+ Family Learning Hub</span>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <span id="profile-pill" class="profile-pill" aria-label="Active learner">Learner 1 · Year 5</span>
+          <button type="button" id="open-log-mistake-btn" class="btn btn-ghost">
+            + Log paper mistake
+          </button>
+          <button type="button" id="open-parent-desk-btn" class="btn btn-lime">
+            Parent Desk
+          </button>
+        </div>
+      </div>
+
+      <nav class="primary-nav" aria-label="Primary">
+        <ul>
+          <li>
+            <button type="button" class="nav-tab" data-view="drill" aria-current="page">
+              Today's Drill
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-tab" data-view="radar">
+              Weak-Spot Radar
+              <span id="radar-badge" class="nav-badge" hidden>0</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-tab" data-view="pack">
+              Weekly Pack (PDF)
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-tab" data-view="hub">
+              Family Hub
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <!-- ==================== VIEW 1: TODAY'S DRILL ==================== -->
+      <section id="view-drill" class="view-panel" aria-labelledby="main-heading">
+        <div class="view-hero">
+          <div>
+            <p class="eyebrow" id="drill-date-eyebrow">Adaptive 10-minute review</p>
+            <h1 id="main-heading" tabindex="-1">Today's Drill</h1>
+            <p class="lead">Short spaced-repetition practice that brings back tricky topics right before you forget them.</p>
+          </div>
+          <div class="streak-strip" aria-label="Study summary">
+            <div class="stat-chip">
+              <strong id="stat-due-count">0</strong>
+              <span>Due today</span>
+            </div>
+            <div class="stat-chip">
+              <strong id="stat-streak-count">0</strong>
+              <span>Day streak</span>
+            </div>
+            <div class="stat-chip">
+              <strong id="stat-mastered-count">0</strong>
+              <span>Mastered</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="session-toolbar no-print" role="region" aria-label="Drill mode options">
+          <div class="mode-pills">
+            <button type="button" class="pill-btn" data-mode="daily" aria-pressed="true">Daily Mix (10)</button>
+            <button type="button" class="pill-btn" data-mode="weak-spots" aria-pressed="false">Weak-Spot Rescue (8)</button>
+            <button type="button" class="pill-btn" data-mode="topic" aria-pressed="false">Choose Subject</button>
+          </div>
+          <label class="timer-toggle" for="drill-timer-toggle">
+            <input type="checkbox" id="drill-timer-toggle">
+            <span>11+ pacing timer</span>
+          </label>
+          <div id="topic-filter-bar" class="topic-filter-bar" hidden>
+            <label for="drill-subject-select" class="inline-label">Subject</label>
+            <select id="drill-subject-select"></select>
+            <label for="drill-topic-select" class="inline-label">Topic</label>
+            <select id="drill-topic-select"></select>
+          </div>
+          <button type="button" id="start-drill-btn" class="btn btn-primary">
+            Start session
+          </button>
+        </div>
+
+        <div id="drill-stage" class="drill-stage">
+          <!-- Populated dynamically: launch overview, active question, or session complete summary -->
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: WEAK-SPOT RADAR ==================== -->
+      <section id="view-radar" class="view-panel" aria-labelledby="radar-heading" hidden>
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Live mastery across all 20 topics</p>
+            <h1 id="radar-heading" tabindex="-1">Weak-Spot Radar</h1>
+            <p class="lead">Spaced-repetition results combine with any paper-book mistakes you log to pinpoint what needs attention next.</p>
+          </div>
+          <div class="section-actions no-print">
+            <button type="button" id="radar-log-btn" class="btn btn-secondary">+ Log paper mistake</button>
+            <button type="button" id="radar-build-pack-btn" class="btn btn-primary">Build Weekly Pack</button>
+          </div>
+        </div>
+
+        <div class="summary-cards" id="radar-summary-cards"></div>
+
+        <div class="subject-filter-row no-print" role="group" aria-label="Filter radar by subject">
+          <button type="button" class="filter-chip" data-radar-subject="all" aria-pressed="true">All subjects</button>
+          <button type="button" class="filter-chip" data-radar-subject="maths" aria-pressed="false">Maths</button>
+          <button type="button" class="filter-chip" data-radar-subject="english" aria-pressed="false">English</button>
+          <button type="button" class="filter-chip" data-radar-subject="verbal" aria-pressed="false">Verbal</button>
+          <button type="button" class="filter-chip" data-radar-subject="vocabulary" aria-pressed="false">Vocabulary</button>
+          <button type="button" class="filter-chip" data-radar-subject="logic" aria-pressed="false">Logic</button>
+        </div>
+
+        <div id="radar-topic-grid" class="topic-grid"></div>
+
+        <section class="panel-card" aria-labelledby="ext-mistakes-heading">
+          <div class="panel-card-head">
+            <div>
+              <h2 id="ext-mistakes-heading">Logged Paper &amp; External Mistakes</h2>
+              <p class="muted">Track tricky questions from AE Tuition, CGP, Bond or sibling apps so they feed straight into booster packs.</p>
+            </div>
+          </div>
+          <div id="external-mistakes-list"></div>
+        </section>
+      </section>
+
+      <!-- ==================== VIEW 3: WEEKLY PACK (PDF) ==================== -->
+      <section id="view-pack" class="view-panel" aria-labelledby="pack-heading" hidden>
+        <div class="section-header no-print">
+          <div>
+            <p class="eyebrow">A4 printable booster sheet</p>
+            <h1 id="pack-heading" tabindex="-1">Weekly Pack (PDF)</h1>
+            <p class="lead">Auto-builds a balanced weekend worksheet: ~60% targeted weak spots and ~40% spiral review.</p>
+          </div>
+          <div class="section-actions">
+            <button type="button" id="pack-record-btn" class="btn btn-primary">Record paper score</button>
+            <button type="button" id="pack-shuffle-btn" class="btn btn-secondary">Fresh shuffle</button>
+            <button type="button" id="pack-print-btn" class="btn btn-coral">Print / Save A4 PDF</button>
+          </div>
+        </div>
+
+        <div class="pack-controls panel-card no-print">
+          <div class="pack-control-group">
+            <label for="pack-count-select">Questions</label>
+            <select id="pack-count-select">
+              <option value="10">10 questions (quick)</option>
+              <option value="15" selected>15 questions (weekend)</option>
+              <option value="20">20 questions (full pack)</option>
+            </select>
+          </div>
+
+          <div class="pack-control-group">
+            <label for="pack-print-mode-select">Print version</label>
+            <select id="pack-print-mode-select">
+              <option value="practice">Practice sheet only</option>
+              <option value="answers">Parent answer key only</option>
+              <option value="both" selected>Practice + Answer key</option>
+            </select>
+          </div>
+
+          <fieldset class="pack-subject-fieldset">
+            <legend>Subjects to include</legend>
+            <div id="pack-subject-checks" class="checkbox-row"></div>
+          </fieldset>
+
+          <div class="pack-mode-toggle" role="group" aria-label="On-screen preview mode">
+            <button type="button" class="pill-btn" data-pack-preview="practice" aria-pressed="true">Practice view</button>
+            <button type="button" class="pill-btn" data-pack-preview="answers" aria-pressed="false">Parent answer key</button>
+          </div>
+        </div>
+
+        <article id="printable-pack" class="printable-pack" aria-label="Printable weekly booster worksheet">
+          <!-- Populated dynamically -->
+        </article>
+      </section>
+
+      <!-- ==================== VIEW 4: FAMILY HUB ==================== -->
+      <section id="view-hub" class="view-panel" aria-labelledby="hub-heading" hidden>
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Connected family learning suite</p>
+            <h1 id="hub-heading" tabindex="-1">Family Hub</h1>
+            <p class="lead">Keep a calm weekly rhythm, review recent sessions and jump straight into any companion app.</p>
+          </div>
+        </div>
+
+        <section class="panel-card" aria-labelledby="habit-heading">
+          <div class="panel-card-head">
+            <div>
+              <h2 id="habit-heading">This Week's Calm Study Rhythm</h2>
+              <p class="muted">Tick off days after a short drill, reading session or paper worksheet. Progress saves automatically on this device.</p>
+            </div>
+            <span id="habit-count-label" class="status-badge">0 / 7 days</span>
+          </div>
+          <div id="habit-days-grid" class="habit-grid"></div>
+        </section>
+
+        <section class="panel-card" aria-labelledby="companion-heading">
+          <div class="panel-card-head">
+            <div>
+              <h2 id="companion-heading">Companion Family Apps</h2>
+              <p class="muted">All six tools stay offline-friendly and link together cleanly when hosted side by side.</p>
+            </div>
+          </div>
+          <div id="companion-apps-grid" class="companion-grid"></div>
+        </section>
+
+        <section class="panel-card" aria-labelledby="history-heading">
+          <div class="panel-card-head">
+            <div>
+              <h2 id="history-heading">Recent Drills</h2>
+              <p class="muted">Stored privately in this browser only — no accounts, ads or cloud uploads.</p>
+            </div>
+          </div>
+          <div id="session-history-container"></div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="site-footer no-print">
+      <p>StudySpark works offline with zero tracking. Data lives only in this browser — export a JSON backup in <strong>Parent Desk</strong> before switching devices.</p>
+    </footer>
+  </div>
+
+  <!-- ==================== DIALOG: PARENT DESK ==================== -->
+  <dialog id="parent-desk-dialog" closedby="any" aria-labelledby="parent-desk-title">
+    <div class="dialog-header">
+      <h1 id="parent-desk-title">Parent Desk</h1>
+      <form method="dialog">
+        <button type="submit" value="close" class="icon-close-btn" aria-label="Close Parent Desk">×</button>
+      </form>
+    </div>
+
+    <div class="dialog-body">
+      <section class="dialog-section" aria-labelledby="profiles-section-title">
+        <h2 id="profiles-section-title">Learner Profiles</h2>
+        <div id="profile-list" class="profile-list"></div>
+
+        <form id="edit-profile-form" class="stacked-form edit-profile-box">
+          <h3>Edit active profile</h3>
+          <div class="form-row">
+            <div class="field">
+              <label for="edit-profile-name">Profile name</label>
+              <input id="edit-profile-name" type="text" maxlength="40" required>
+            </div>
+            <div class="field">
+              <label for="edit-profile-year">Year group</label>
+              <select id="edit-profile-year">
+                <option value="year4">Year 4</option>
+                <option value="year5">Year 5</option>
+                <option value="year6">Year 6</option>
+                <option value="11plus">11+ Focus</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="edit-profile-goal">Daily drill goal</label>
+              <select id="edit-profile-goal">
+                <option value="5">5 questions</option>
+                <option value="8">8 questions</option>
+                <option value="10">10 questions</option>
+                <option value="15">15 questions</option>
+                <option value="20">20 questions</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-secondary">Save profile changes</button>
+        </form>
+
+        <form id="add-profile-form" class="stacked-form">
+          <h3>Add another child profile</h3>
+          <div class="form-row">
+            <div class="field">
+              <label for="new-profile-name">Child's first name or nickname</label>
+              <span id="new-profile-name-hint" class="field-hint">Stored only on this device.</span>
+              <input id="new-profile-name" type="text" maxlength="40" required aria-describedby="new-profile-name-hint">
+            </div>
+            <div class="field">
+              <label for="new-profile-year">Year group</label>
+              <select id="new-profile-year">
+                <option value="year4">Year 4</option>
+                <option value="year5" selected>Year 5</option>
+                <option value="year6">Year 6</option>
+                <option value="11plus">11+ Focus</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Add &amp; switch profile</button>
+        </form>
+      </section>
+
+      <section class="dialog-section" aria-labelledby="prefs-section-title">
+        <h2 id="prefs-section-title">Display &amp; Reading Preferences</h2>
+        <div class="form-row">
+          <div class="field">
+            <label for="theme-select">Appearance</label>
+            <select id="theme-select">
+              <option value="system">Match device (auto)</option>
+              <option value="light">Light mode</option>
+              <option value="dark">Dark mode</option>
+            </select>
+          </div>
+          <div class="field field-checkbox">
+            <input id="dyslexia-toggle" type="checkbox">
+            <label for="dyslexia-toggle">Extra reading spacing (wider letters &amp; lines)</label>
+          </div>
+        </div>
+      </section>
+
+      <section class="dialog-section" aria-labelledby="backup-section-title">
+        <h2 id="backup-section-title">Backup &amp; Restore (JSON)</h2>
+        <p class="field-hint">Export saves all profiles, spaced-repetition boxes, logged mistakes and weekly habits.</p>
+        <div class="button-row">
+          <button type="button" id="export-backup-btn" class="btn btn-secondary">Download backup (.json)</button>
+          <label for="import-backup-file" class="btn btn-secondary file-label">
+            Import backup file
+            <input id="import-backup-file" type="file" accept="application/json,.json" class="visually-hidden">
+          </label>
+        </div>
+        <div class="field">
+          <label for="import-backup-paste">Or paste backup JSON</label>
+          <textarea id="import-backup-paste" rows="3" aria-describedby="backup-feedback"></textarea>
+        </div>
+        <button type="button" id="restore-paste-btn" class="btn btn-secondary">Restore pasted JSON</button>
+        <p id="backup-feedback" class="feedback-msg" aria-live="polite"></p>
+      </section>
+
+      <section class="dialog-section danger-zone" aria-labelledby="reset-section-title">
+        <h2 id="reset-section-title">Reset Active Profile</h2>
+        <p class="field-hint">Clears drill progress, logged mistakes and streak for the currently selected learner only.</p>
+        <button type="button" id="open-confirm-reset-btn" class="btn btn-danger">Reset active profile progress</button>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- ==================== DIALOG: LOG PAPER MISTAKE ==================== -->
+  <dialog id="log-mistake-dialog" closedby="any" aria-labelledby="log-mistake-title">
+    <div class="dialog-header">
+      <h1 id="log-mistake-title">Log Paper or App Mistake</h1>
+      <form method="dialog">
+        <button type="submit" value="close" class="icon-close-btn" aria-label="Close Log Mistake dialog">×</button>
+      </form>
+    </div>
+
+    <form id="log-mistake-form" class="dialog-body stacked-form">
+      <p class="field-hint">Spot a tricky question in a workbook or sibling app? Logging it raises that topic inside Weak-Spot Radar and this week's A4 PDF pack.</p>
+
+      <div class="field">
+        <label for="mistake-source">Where did this come from?</label>
+        <span id="mistake-source-hint" class="field-hint">For example: AE Tuition Book 4, CGP Maths, Bond VR, or Daily Word Workout.</span>
+        <input id="mistake-source" type="text" maxlength="80" required aria-describedby="mistake-source-hint" autofocus>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label for="mistake-subject">Subject</label>
+          <select id="mistake-subject"></select>
+        </div>
+        <div class="field">
+          <label for="mistake-topic">Topic</label>
+          <select id="mistake-topic"></select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="mistake-note">What to practise (optional)</label>
+        <span id="mistake-note-hint" class="field-hint">Keep it short and helpful, e.g. "Forgot to convert 3/8 to 0.375 before ordering".</span>
+        <textarea id="mistake-note" rows="3" maxlength="240" aria-describedby="mistake-note-hint"></textarea>
+      </div>
+
+      <div class="dialog-footer">
+        <button type="button" id="cancel-mistake-btn" class="btn btn-secondary">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save mistake to Radar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ==================== DIALOG: RECORD PAPER SCORE ==================== -->
+  <dialog id="record-pack-dialog" closedby="any" aria-labelledby="record-pack-title">
+    <div class="dialog-header">
+      <h1 id="record-pack-title">Record Paper Pack Score</h1>
+      <form method="dialog">
+        <button type="submit" value="close" class="icon-close-btn" aria-label="Close Record Paper Score dialog">×</button>
+      </form>
+    </div>
+
+    <form id="record-pack-form" class="dialog-body stacked-form">
+      <p class="field-hint">Mark each printed question so StudySpark immediately promotes mastered cards and resets missed ones to Box 1 for rescue.</p>
+      <div class="button-row">
+        <button type="button" id="record-all-right-btn" class="btn btn-secondary btn-sm">Mark all right</button>
+        <button type="button" id="record-all-skip-btn" class="btn btn-secondary btn-sm">Clear to skip</button>
+      </div>
+      <div id="record-pack-list" class="record-pack-list"></div>
+      <div class="dialog-footer">
+        <button type="button" id="cancel-record-pack-btn" class="btn btn-secondary">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save score to Radar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ==================== DIALOG: CONFIRM DELETE PROFILE ==================== -->
+  <dialog id="confirm-delete-profile-dialog" aria-labelledby="confirm-delete-profile-title">
+    <div class="dialog-header">
+      <h1 id="confirm-delete-profile-title">Delete learner profile?</h1>
+    </div>
+    <div class="dialog-body">
+      <p id="confirm-delete-profile-copy">This permanently removes the selected learner profile and its progress on this device.</p>
+      <form method="dialog" class="dialog-footer">
+        <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Cancel</button>
+        <button type="submit" value="confirm" class="btn btn-danger">Delete profile</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- ==================== DIALOG: CONFIRM RESET ==================== -->
+  <dialog id="confirm-reset-dialog" aria-labelledby="confirm-reset-title">
+    <div class="dialog-header">
+      <h1 id="confirm-reset-title">Reset active profile?</h1>
+    </div>
+    <div class="dialog-body">
+      <p id="confirm-reset-copy">This clears all drill progress, streaks and logged mistakes for this learner. Download a backup first if you might want them later.</p>
+      <form method="dialog" class="dialog-footer">
+        <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Cancel</button>
+        <button type="submit" value="confirm" class="btn btn-danger">Reset profile</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
