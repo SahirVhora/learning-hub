@@ -4,6 +4,18 @@ An offline-first static web app / PWA for UK KS2 (Years 4–6) and 11+ families.
 
 **Live app:** <https://sahirvhora.github.io/learning-hub/>
 
+## Unified StudySpark Suite
+
+All modules share a persistent top shell (`suite-shell.css` / `suite-shell.js`), synced light/dark theme toggle, and unified cross-module **XP & Streak pill** aggregating progress across Adaptive Drills, Daily Word Workout, Printable Worksheets, and Year 4 SATs papers:
+
+- `index.html` — Today's Adaptive Drill (PWA)
+- `word-workout/index.html` — Daily Word Workout
+- `worksheets/index.html` & `worksheets/quiz.html` — Printable Worksheets & Interactive Quiz
+- `year4/index.html` — Year 4 SATs Papers
+- `suite-pack.html` — 100% offline A4 Print-to-PDF **Weekly Practice Pack** (5 vocabulary words, 8 self-contained KS2 questions, and detachable Parent Answer Key)
+
+![StudySpark Weekly Practice Pack](docs/screenshots/studyspark-weekly-pack.png)
+
 ## Run locally
 
 ```bash
