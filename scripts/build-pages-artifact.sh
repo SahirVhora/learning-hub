@@ -16,7 +16,7 @@ cp index.html suite-pack.html styles.css suite-shell.css app.js suite-shell.js m
 cp -R data lib "$output/"
 
 mkdir -p "$output/word-workout" "$output/worksheets" "$output/year4"
-cp word-workout/index.html word-workout/styles.css word-workout/app.js "$output/word-workout/"
+cp word-workout/index.html word-workout/styles.css word-workout/app.js word-workout/favicon.svg "$output/word-workout/"
 cp -R word-workout/data word-workout/lib "$output/word-workout/"
 
 cp worksheets/index.html worksheets/quiz.html worksheets/manifest.json worksheets/preview.svg worksheets/sw.js "$output/worksheets/"
