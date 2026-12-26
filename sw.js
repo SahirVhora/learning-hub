@@ -1,8 +1,11 @@
-const CACHE_NAME = 'studyspark-v4';
+const CACHE_NAME = 'studyspark-v5';
 
 const PRECACHE_ASSETS = [
   './',
   './index.html',
+  './suite-pack.html',
+  './suite-shell.css',
+  './suite-shell.js',
   './styles.css',
   './app.js',
   './manifest.json',
@@ -14,6 +17,7 @@ const PRECACHE_ASSETS = [
   './data/question-bank.js',
   './lib/diagrams.js',
   './lib/spaced-repetition.js',
+  './lib/suite-progress.js',
   './lib/weekly-pack.js',
   './lib/storage.js'
 ];

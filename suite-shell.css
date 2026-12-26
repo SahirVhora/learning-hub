@@ -1,0 +1,185 @@
+/* StudySpark Suite — Shared Persistent App Shell, Unified XP Pill & Dark Mode.
+ * Follows Modern Web Guidance for dark-mode, 2-state toggle, and aria-current nav.
+ */
+
+:root {
+  color-scheme: light dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+.ss-suite-bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 980;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 46px;
+  padding: 6px 14px;
+  background: #0f172a;
+  color: #f8fafc;
+  border-block-end: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+
+.ss-suite-bar * {
+  box-sizing: border-box;
+}
+
+.ss-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ss-brand-bolt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 6px;
+  background: #84cc16;
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.ss-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+
+.ss-nav a {
+  position: relative;
+  color: #cbd5e1;
+  text-decoration: none;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ss-nav a:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ss-nav a[aria-current="page"] {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.ss-nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 8px -2px;
+  border-block-end: 2px solid #84cc16;
+}
+
+.ss-actions {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ss-xp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(132, 204, 22, 0.2);
+  border: 1px solid rgba(132, 204, 22, 0.45);
+  color: #d9f99d;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ss-xp-pill:hover {
+  background: rgba(132, 204, 22, 0.3);
+}
+
+.ss-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 28px;
+  min-inline-size: 32px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ss-theme-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.ss-sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ss-icon-sun { display: none; }
+.ss-icon-moon { display: inline-flex; }
+.ss-label-light { display: none; }
+.ss-label-dark { display: inline; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .ss-icon-moon,
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .ss-label-dark {
+    display: none;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .ss-icon-sun,
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .ss-label-light {
+    display: inline-flex;
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .ss-icon-moon,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .ss-label-dark {
+  display: none;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .ss-icon-sun,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .ss-label-light {
+  display: inline-flex;
+}
+
+@media print {
+  .ss-suite-bar,
+  .no-print {
+    display: none !important;
+  }
+}

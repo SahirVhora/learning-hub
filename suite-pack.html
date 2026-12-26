@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Weekly Practice Pack (PDF) | StudySpark Suite</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./suite-shell.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif; background: #f4f6fb; color: #16213e; line-height: 1.45; }
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) body { background: #0f172a; color: #e2e8f0; }
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .card { background: #1e293b; border-color: #334155; }
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) body { background: #0f172a; color: #e2e8f0; }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .card { background: #1e293b; border-color: #334155; }
+    main { max-width: 900px; margin: 20px auto 48px; padding: 0 16px; display: grid; gap: 16px; }
+    .hero { background: #1f2846; color: #fff; border-radius: 14px; padding: 22px 24px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+    .hero h1 { margin: 4px 0 6px; font-size: 26px; }
+    .hero p { margin: 0; color: #cbd5e1; }
+    .eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #bef264; font-weight: 700; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #16213e; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-lime { background: #84cc16; border-color: #84cc16; color: #0f172a; }
+    select { padding: 7px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font: inherit; }
+    .card { background: #fff; border: 1px solid #d7dfec; border-radius: 12px; padding: 18px 20px; break-inside: avoid; }
+    .card h2 { margin: 0 0 10px; font-size: 18px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .stat { padding: 12px; border-radius: 10px; border: 1px solid rgba(100,116,139,0.28); }
+    .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.72; font-weight: 700; }
+    .stat-val { font-size: 22px; font-weight: 800; margin-top: 2px; }
+    .word-item { border-bottom: 1px dashed rgba(100,116,139,0.35); padding: 10px 0; break-inside: avoid; }
+    .write-line { border-bottom: 1px solid rgba(100,116,139,0.45); height: 24px; margin-top: 6px; }
+    .q-item { border-bottom: 1px dashed rgba(100,116,139,0.35); padding: 10px 0; break-inside: avoid; }
+    .q-opts { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; font-size: 13px; }
+    .answer-key { break-before: page; }
+    .muted { font-size: 12px; opacity: 0.76; }
+    @media print {
+      body { background: #fff !important; color: #111 !important; }
+      main { max-width: none; margin: 0; padding: 0; }
+      .hero { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .card { border-color: #cbd5e1 !important; background: #fff !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">StudySpark Suite &middot; A4 Printable Pack</div>
+        <h1>Weekly Practice Pack</h1>
+        <p id="pack-subtitle">Combined progress summary, 5 vocabulary words, 8 KS2 drill questions &amp; detachable parent answer key.</p>
+      </div>
+      <div class="toolbar no-print">
+        <select id="year-select" aria-label="Year group">
+          <option value="4">Year 4</option>
+          <option value="5" selected>Year 5</option>
+          <option value="6">Year 6 / 11+</option>
+        </select>
+        <button type="button" class="btn" id="shuffle-btn">Shuffle New Pack</button>
+        <button type="button" class="btn btn-lime" id="print-btn">Print / Save as PDF</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Unified Family Progress Summary</h2>
+      <div class="stats-grid" id="summary-grid"></div>
+    </section>
+
+    <section class="card">
+      <h2>Part 1 — Daily Word Workout (5 Vocabulary Challenges)</h2>
+      <p class="muted">Read each word, write its meaning in your own words, and use it in a super sentence.</p>
+      <div id="words-container"></div>
+    </section>
+
+    <section class="card">
+      <h2>Part 2 — Mixed KS2 Practice Questions (8 Questions)</h2>
+      <div id="questions-container"></div>
+    </section>
+
+    <section class="card answer-key">
+      <h2>Parent Answer Key (Detach Before Printing for Learner)</h2>
+      <div id="answers-container"></div>
+    </section>
+  </main>
+
+  <script src="./suite-shell.js" data-suite-root="./" defer></script>
+  <script type="module">
+    import { QUESTIONS } from './data/question-bank.js';
+    import { wordDetails } from './word-workout/data/words.js';
+    import { buildPrintablePracticePack, summarizeSuiteProgress } from './lib/suite-progress.js';
+
+    let seed = 20261226;
+
+    function renderSummary() {
+      const s = summarizeSuiteProgress(window.localStorage);
+      const grid = document.getElementById('summary-grid');
+      grid.replaceChildren();
+      [
+        ['Active Learner', s.activeLearner],
+        ['Unified XP', s.totalXp + ' XP'],
+        ['Best Streak', s.bestStreakDays + ' day(s)'],
+        ['Adaptive Drills', s.drillAttempts + ' answered'],
+        ['Words Mastered', s.wordsMastered + ' words'],
+        ['Worksheets', s.worksheetsCompleted + ' completed'],
+        ['Year 4 Papers', s.year4Papers + ' opened'],
+      ].forEach(([label, val]) => {
+        const div = document.createElement('div');
+        div.className = 'stat';
+        const l = document.createElement('div');
+        l.className = 'stat-label';
+        l.textContent = label;
+        const v = document.createElement('div');
+        v.className = 'stat-val';
+        v.textContent = String(val);
+        div.append(l, v);
+        grid.appendChild(div);
+      });
+    }
+
+    function renderPack() {
+      const year = Number(document.getElementById('year-select').value) || 5;
+      const pack = buildPrintablePracticePack(wordDetails, QUESTIONS, { seed, year });
+
+      const wc = document.getElementById('words-container');
+      wc.replaceChildren();
+      pack.words.forEach((w, idx) => {
+        const div = document.createElement('div');
+        div.className = 'word-item';
+        const title = document.createElement('div');
+        title.innerHTML = '';
+        const strong = document.createElement('strong');
+        strong.textContent = `${idx + 1}. ${w.word}`;
+        const tag = document.createElement('span');
+        tag.className = 'muted';
+        tag.textContent = ` (${w.part})`;
+        title.append(strong, tag);
+        const l1 = document.createElement('div');
+        l1.className = 'write-line';
+        const l2 = document.createElement('div');
+        l2.className = 'write-line';
+        div.append(title, l1, l2);
+        wc.appendChild(div);
+      });
+
+      const qc = document.getElementById('questions-container');
+      qc.replaceChildren();
+      pack.questions.forEach((q) => {
+        const div = document.createElement('div');
+        div.className = 'q-item';
+        const p = document.createElement('div');
+        const num = document.createElement('strong');
+        num.textContent = `Q${q.number} [${q.subject.toUpperCase()}]: `;
+        p.append(num, document.createTextNode(q.prompt));
+        div.appendChild(p);
+        if (q.options.length) {
+          const opts = document.createElement('div');
+          opts.className = 'q-opts';
+          q.options.forEach((o, i) => {
+            const span = document.createElement('span');
+            span.textContent = `${String.fromCharCode(65 + i)}) ${o}`;
+            opts.appendChild(span);
+          });
+          div.appendChild(opts);
+        }
+        const wl = document.createElement('div');
+        wl.className = 'write-line';
+        div.appendChild(wl);
+        qc.appendChild(div);
+      });
+
+      const ac = document.getElementById('answers-container');
+      ac.replaceChildren();
+      const wh = document.createElement('h3');
+      wh.textContent = 'Vocabulary Definitions';
+      ac.appendChild(wh);
+      const wl = document.createElement('ul');
+      pack.words.forEach((w) => {
+        const li = document.createElement('li');
+        const st = document.createElement('strong');
+        st.textContent = `${w.word}: `;
+        li.append(st, document.createTextNode(w.meaning));
+        wl.appendChild(li);
+      });
+      ac.appendChild(wl);
+
+      const qh = document.createElement('h3');
+      qh.textContent = 'Practice Question Answers';
+      ac.appendChild(qh);
+      const ql = document.createElement('ol');
+      pack.questions.forEach((q) => {
+        const li = document.createElement('li');
+        const st = document.createElement('strong');
+        st.textContent = `${q.answer}`;
+        li.append(st, document.createTextNode(q.explanation ? ` — ${q.explanation}` : ''));
+        ql.appendChild(li);
+      });
+      ac.appendChild(ql);
+    }
+
+    document.getElementById('print-btn').addEventListener('click', () => window.print());
+    document.getElementById('shuffle-btn').addEventListener('click', () => {
+      seed = (seed + 97) % 100000000;
+      renderPack();
+    });
+    document.getElementById('year-select').addEventListener('change', renderPack);
+
+    renderSummary();
+    renderPack();
+  </script>
+</body>
+</html>
