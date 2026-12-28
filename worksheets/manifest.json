@@ -2,19 +2,28 @@
   "name": "Worksheet Generator",
   "short_name": "Worksheets",
   "description": "Free Worksheet Generator - UK Years 1-6, custom worksheets",
-  "start_url": "/worksheet-generator/",
-  "scope": "/worksheet-generator/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#fafafa",
   "theme_color": "#7C3AED",
-  "categories": ["education", "utilities"],
+  "categories": [
+    "education",
+    "utilities"
+  ],
   "lang": "en-GB",
   "icons": [
     {
-      "src": "/worksheet-generator/preview.svg",
+      "src": "../icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "../icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
