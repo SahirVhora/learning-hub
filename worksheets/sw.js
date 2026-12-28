@@ -1,76 +1,63 @@
-// Worksheet Generator - Service Worker
-// Cache-first strategy for full offline support
-
-const CACHE_NAME = 'worksheet-generator-v1';
-
+// StudySpark embedded Worksheet Generator — offline support within this module.
+const CACHE_PREFIX = 'studyspark-worksheets-';
+const CACHE_NAME = `${CACHE_PREFIX}v2`;
+const SCOPE = new URL(self.registration.scope);
 const STATIC_ASSETS = [
-  '/worksheet-generator/',
-  '/worksheet-generator/index.html',
-  '/worksheet-generator/quiz.html',
-  '/worksheet-generator/preview.svg',
-  '/worksheet-generator/manifest.json'
-];
+  './',
+  './index.html',
+  './quiz.html',
+  './preview.svg',
+  './manifest.json',
+  './data/curriculum.js',
+  './data/free-banks.js',
+  './data/topic-banks.js',
+  '../suite-shell.css',
+  '../suite-shell.js',
+  '../icon-192.png',
+  '../icon-512.png'
+].map(path => new URL(path, SCOPE).href);
+const INDEX_URL = new URL('./index.html', SCOPE).href;
+const SHARED_ASSETS = new Set(STATIC_ASSETS.filter(url => !url.startsWith(SCOPE.href)));
 
-// ── Install: cache all static assets ─────────────────────────
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(STATIC_ASSETS).catch(err => {
-        console.warn('SW: Some assets failed to cache during install', err);
-      });
-    }).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then(cache => cache.addAll(STATIC_ASSETS))
+      .then(() => self.skipWaiting())
   );
 });
 
-// ── Activate: clean up old caches ─────────────────────────────
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys
-          .filter(key => key !== CACHE_NAME)
-          .map(key => caches.delete(key))
-      )
-    ).then(() => self.clients.claim())
+    caches.keys().then(keys => Promise.all(
+      keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+        .map(key => caches.delete(key))
+    )).then(() => self.clients.claim())
   );
 });
 
-// ── Fetch: cache-first strategy ───────────────────────────────
+// Prefer fresh deployed assets; fall back to the module's own offline cache.
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-  if (!event.request.url.startsWith('http')) return;
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== SCOPE.origin ||
+      (!url.href.startsWith(SCOPE.href) && !SHARED_ASSETS.has(url.href))) return;
 
-  // Skip Anthropic API calls - always go to network
-  if (event.request.url.includes('api.anthropic.com')) {
-    event.respondWith(fetch(event.request));
-    return;
-  }
-
-  // Skip Google Fonts - let them cache via their own SW
-  if (event.request.url.includes('fonts.googleapis.com') ||
-      event.request.url.includes('fonts.gstatic.com')) {
-    event.respondWith(fetch(event.request));
-    return;
-  }
-
-  event.respondWith(
-    caches.match(event.request).then(cached => {
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    try {
+      const response = await fetch(request);
+      if (response.ok && response.type === 'basic') {
+        await cache.put(request, response.clone());
+      }
+      return response;
+    } catch {
+      const cached = await cache.match(request);
       if (cached) return cached;
-
-      return fetch(event.request).then(response => {
-        if (!response || response.status !== 200) return response;
-
-        const responseClone = response.clone();
-        caches.open(CACHE_NAME).then(cache => {
-          cache.put(event.request, responseClone);
-        });
-        return response;
-      }).catch(() => {
-        if (event.request.mode === 'navigate') {
-          return caches.match('/worksheet-generator/index.html');
-        }
-        return new Response('Offline', { status: 503 });
-      });
-    })
-  );
+      if (request.mode === 'navigate') {
+        return await cache.match(INDEX_URL) || new Response('Offline', { status: 503 });
+      }
+      return new Response('Offline', { status: 503 });
+    }
+  })());
 });
