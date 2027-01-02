@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
+import { COMPANION_APPS } from '../data/question-bank.js';
 import {
   buildPrintablePracticePack,
   summarizeSuiteProgress,
@@ -75,5 +76,19 @@ test('all StudySpark pages use unified shell without legacy inline suite navs', 
       /<nav aria-label="StudySpark Suite" style=/,
       `${page} still has legacy inline suite nav`
     );
+  }
+});
+
+test('COMPANION_APPS has no stale archived sibling links and all localHref targets exist', () => {
+  const stale = ['../year4-prep/', '../daily-word-workout/', '../worksheet-generator/'];
+  for (const app of COMPANION_APPS) {
+    assert.ok(
+      !stale.includes(app.localHref),
+      `${app.id} still points to archived sibling path ${app.localHref}`
+    );
+    if (app.localHref && app.localHref.startsWith('./')) {
+      const target = new URL(`../${app.localHref}`, import.meta.url);
+      assert.ok(existsSync(target), `Missing localHref target for ${app.id}: ${app.localHref}`);
+    }
   }
 });

@@ -171,8 +171,8 @@ export const COMPANION_APPS = [
   {
     id: 'year4-prep',
     title: 'Year 4 Prep',
-    liveHref: 'https://sahirvhora.github.io/year4-prep/',
-    localHref: '../year4-prep/',
+    liveHref: 'https://sahirvhora.github.io/learning-hub/year4/',
+    localHref: './year4/',
     tag: 'Year 4',
     summary: 'Printable Year 4 practice papers and weekly revision PDFs.'
   },
@@ -187,16 +187,16 @@ export const COMPANION_APPS = [
   {
     id: 'daily-word-workout',
     title: 'Daily Word Workout',
-    liveHref: 'https://sahirvhora.github.io/daily-word-workout/',
-    localHref: '../daily-word-workout/',
+    liveHref: 'https://sahirvhora.github.io/learning-hub/word-workout/',
+    localHref: './word-workout/',
     tag: 'Ages 9–11',
     summary: 'Ten curated words each calendar day with A4 Practice & Answer sheets.'
   },
   {
     id: 'worksheet-generator',
     title: 'Worksheet Generator',
-    liveHref: 'https://sahirvhora.github.io/worksheet-generator/',
-    localHref: '../worksheet-generator/',
+    liveHref: 'https://sahirvhora.github.io/learning-hub/worksheets/',
+    localHref: './worksheets/',
     tag: 'Years 1–6',
     summary: '494 UK curriculum topics with printable sheets and interactive quiz mode.'
   },
