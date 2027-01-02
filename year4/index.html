@@ -61,12 +61,12 @@
   --transition: 0.2s ease;
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.6; display: flex; min-height: 100vh; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; }
 a { color: var(--accent2); text-decoration: none; }
 a:hover { color: #e0c868; text-decoration: underline; }
 
 /* Sidebar */
-#sidebar { width: 280px; min-width: 280px; background: var(--bg2); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 100; transition: transform 0.3s ease; overflow-y: auto; }
+#sidebar { width: 280px; min-width: 280px; background: var(--bg2); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 46px; left: 0; bottom: 0; z-index: 100; transition: transform 0.3s ease; overflow-y: auto; }
 .sidebar-header { padding: 24px 20px 16px; border-bottom: 1px solid var(--border); }
 .sidebar-header h1 { font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.3; margin-bottom: 2px; }
 .sidebar-header .subtitle { font-size: 11px; color: var(--text3); }
@@ -215,7 +215,7 @@ a:hover { color: #e0c868; text-decoration: underline; }
 .empty-state p { font-size: 12px; line-height: 1.6; }
 
 /* Hamburger */
-#hamburger { display: none; position: fixed; top: 14px; left: 14px; z-index: 200; width: 38px; height: 38px; border-radius: 50%; background: var(--bg2); border: 1px solid var(--border); color: var(--text2); font-size: 18px; cursor: pointer; align-items: center; justify-content: center; }
+#hamburger { display: none; position: fixed; top: 56px; left: 14px; z-index: 200; width: 38px; height: 38px; border-radius: 50%; background: var(--bg2); border: 1px solid var(--border); color: var(--text2); font-size: 18px; cursor: pointer; align-items: center; justify-content: center; }
 #overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 99; }
 
 @media (max-width: 768px) {
@@ -261,7 +261,7 @@ a:hover { color: #e0c868; text-decoration: underline; }
   visibility: hidden;
   transform: translateY(10px);
   transition: opacity 0.2s, transform 0.2s, background 0.2s;
-  z-index: 90;
+  z-index: 990;
 }
 #scroll-top.visible {
   opacity: 1;
